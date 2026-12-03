@@ -1,0 +1,17 @@
+{
+  "name": "drjames-site",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Unofficial concept prototype — Dr. James Dental Clinic (Likha Studio)",
+  "type": "module",
+  "scripts": {
+    "images": "node scripts/build-images.mjs",
+    "serve": "node scripts/serve.mjs 4173",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@axe-core/playwright": "^4.10.2",
+    "sharp": "^0.35.6"
+  }
+}
