@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' blob:">
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="General, cosmetic, restorative, and specialized dental care across 14 convenient branches in Metro Manila, Cavite, Laguna, Batangas, and Bulacan.">
   <meta property="og:title" content="Dr. James Dental Clinic — concept by Likha Studio">
@@ -69,27 +69,24 @@
   </a>
   </div>
   </div>
-      <div class="hero-art" aria-label="Clinic locations">
-  <div class="hero-hex hero-hex-a">
-  <img fetchpriority="high" src="assets/img/hero-facility1-960.webp" alt="Dental treatment room">
-  </div>
-  <div class="hero-hex hero-hex-b">
-  <img src="assets/img/hero-bicutan-960.webp" alt="Glass storefront at the Bicutan branch">
-  </div>
-  <div class="hero-hex hero-hex-c">
-  <img src="assets/img/hero-carmona-960.webp" alt="Dr. James Dental Clinic storefront">
-  </div>
-  <div class="hero-hex hero-hex-d">
-  <img src="assets/img/hero-dasmarinas-480.webp" alt="Dr. James Dental Clinic storefront">
-  </div>
-  <div class="hero-hex hero-hex-e">
-  <img src="assets/img/hero-bicutan-480.webp" alt="Dr. James Dental Clinic interior">
-  </div>
+      <div class="hero-art" aria-label="Dr. James Dental Clinic branches">
+  <div class="hero-hex hx-1"><img fetchpriority="high" src="assets/img/hero-facility1-960.webp" alt="Dentist treating a patient"></div>
+  <div class="hero-hex hx-2"><img src="assets/img/hero-bicutan-960.webp" alt="Reception at the Bicutan branch"></div>
+  <div class="hero-hex hx-3 hex-mark" aria-hidden="true"><img src="assets/img/favicon.png" alt=""></div>
+  <div class="hero-hex hx-4"><img src="assets/img/hero-carmona-960.webp" alt="Dr. James Dental Clinic, Carmona"></div>
+  <div class="hero-hex hx-5"><img src="assets/img/erodriguez-480.webp" alt="Opening day at E. Rodriguez"></div>
+  <div class="hero-hex hx-6 hex-stat"><strong data-count="14">14</strong><span>branches</span></div>
+  <div class="hero-hex hx-7"><img src="assets/img/hero-dasmarinas-480.webp" alt="Dr. James Dental Clinic, Dasmariñas"></div>
   </div>
     </section>
     <section class="statement section-wrap">
   <p class="eyebrow">Your smile is our top priority!</p>
   <h2>General, cosmetic, restorative, and specialized dental care across 14 convenient branches in Metro Manila, Cavite, Laguna, Batangas, and Bulacan.</h2>
+  <div class="stats" role="list">
+    <div role="listitem"><strong data-count="14">14</strong><span>Branches</span></div>
+    <div role="listitem"><strong data-count="5">5</strong><span>Provinces &amp; Metro Manila</span></div>
+    <div role="listitem"><strong data-count="8">8</strong><span>Dental services</span></div>
+  </div>
   <p class="statement-detail">From preventive checkups and cleanings to braces, dental implants, cosmetic care, and advanced treatments, our team is here to make every visit comfortable and clear.</p>
   </section>
     <section class="services" id="services">
@@ -107,13 +104,18 @@
   </div>
   </section>
     <section class="experience-band" aria-label="Clinic interior and care">
+  <div class="experience-art">
   <div class="experience-photo experience-photo-care">
   <img src="assets/img/facility1-960.webp" alt="Dentist in a treatment room" loading="lazy">
   </div>
   <div class="experience-photo experience-photo-interior">
   <img src="assets/img/bicutan-960.webp" alt="Dr. James Dental Clinic interior" loading="lazy">
   </div>
+  </div>
+  <div class="experience-copy">
   <p>Your smile is our top priority!</p>
+  <button class="button button-light" data-book>Book an appointment</button>
+  </div>
   </section>
     <section class="branches" id="branches">
   <div class="section-wrap">
@@ -138,6 +140,7 @@
   <h2>Complete Dental Care,<br>
   <em>Close to Home</em>
   </h2>
+  <button class="button contact-book" data-book>Book an appointment</button>
   </div>
   <div class="contact-details">
   <a href="https://www.messenger.com/t/908062262608584" target="_blank" rel="noopener">Message us <span aria-hidden="true">↗</span>

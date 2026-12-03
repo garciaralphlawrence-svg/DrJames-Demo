@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const desktopMotion = window.matchMedia('(pointer: fine) and (min-width: 1024px)').matches;
   const gsap = window.gsap;
@@ -18,7 +18,7 @@
   }
 
   function setUpMobileMotion() {
-    document.querySelectorAll('.service-card').forEach((card) => {
+    [].forEach((card) => {
       gsap.fromTo(card, { clipPath: 'inset(0 0 100% 0)' }, {
         clipPath: 'inset(0 0 0 0)',
         duration: 0.65,
@@ -75,7 +75,7 @@
 
     gsap.fromTo('.hero',
       { clipPath: 'polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)' },
-      { clipPath: 'polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)', duration: 0.7, ease: 'power2.inOut', delay: 0.5 }
+      { clipPath: 'polygon(-60% 0,160% 0,200% 50%,160% 100%,-60% 100%,-100% 50%)', duration: 0.9, ease: 'power2.inOut', delay: 0.5, clearProps: 'clipPath' }
     );
     gsap.delayedCall(1.2, closeLoader);
     window.setTimeout(closeLoader, 6000);
@@ -106,8 +106,9 @@
 
     document.querySelectorAll('.service-photo').forEach((photo) => {
       gsap.fromTo(photo, { clipPath: 'polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)' }, {
-        clipPath: 'polygon(25% 2%,75% 2%,98% 50%,75% 98%,25% 98%,2% 50%)',
+        clipPath: 'polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)',
         duration: 0.8,
+        clearProps: 'clipPath',
         ease: 'power2.out',
         scrollTrigger: { trigger: photo, start: 'top 84%', once: true }
       });
@@ -130,10 +131,11 @@
       gsap.fromTo(hex,
         { clipPath: 'polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)' },
         {
-          clipPath: 'polygon(25% 3%,75% 3%,98% 50%,75% 97%,25% 97%,2% 50%)',
+          clipPath: 'polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)',
           duration: 0.9,
-          delay: 0.12 + index * 0.08,
-          ease: 'power2.inOut'
+          delay: 0.2 + index * 0.09,
+          ease: 'power3.inOut',
+          clearProps: 'clipPath'
         }
       );
     });
@@ -151,6 +153,40 @@
     });
   }
 
+  function countUp() {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+      const target = Number(el.dataset.count);
+      const counter = { v: 0 };
+      gsap.to(counter, {
+        v: target,
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: () => { el.textContent = String(Math.round(counter.v)); },
+        scrollTrigger: window.ScrollTrigger ? { trigger: el, start: 'top 92%', once: true } : undefined
+      });
+    });
+  }
+
+  function staggerBranches() {
+    const cards = document.querySelectorAll('.branch-card');
+    gsap.fromTo(cards, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' });
+  }
+
+  function setUpSharedMotion() {
+    countUp();
+    if (window.ScrollTrigger) {
+      window.ScrollTrigger.create({ trigger: '#branch-list', start: 'top 88%', once: true, onEnter: staggerBranches });
+      window.ScrollTrigger.batch('.service-card', {
+        start: 'top 90%',
+        once: true,
+        onEnter: (batch) => gsap.fromTo(batch, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' })
+      });
+      gsap.fromTo('.experience-photo-interior', { yPercent: 18 }, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '.experience-band', start: 'top bottom', end: 'bottom top', scrub: true } });
+    }
+    document.addEventListener('dj:branches', staggerBranches);
+  }
+
+  setUpSharedMotion();
   if (desktopMotion) setUpDesktopMotion();
   else setUpMobileMotion();
   setUpHeaderMotion();

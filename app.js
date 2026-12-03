@@ -66,7 +66,7 @@
     const list = document.querySelector('#service-list');
     list.innerHTML = D.services.map((item) => `
       <article class="service-card">
-        <div class="service-photo"><img src="assets/img/${item.image}-480.webp" alt="" loading="lazy" style="object-position:${item.objectPosition || '50% 50%'}"></div>
+        <div class="service-photo"><img src="assets/img/${item.image}-480.webp" alt="" loading="lazy" data-pos="${esc(item.objectPosition || '50% 50%')}"></div>
         <div class="service-copy">
           <h3>${esc(item.name)}</h3>
           <p>${esc(item.text)}</p>
@@ -74,12 +74,13 @@
         </div>
       </article>
     `).join('');
+    list.querySelectorAll('img[data-pos]').forEach((img) => { img.style.objectPosition = img.dataset.pos; });
   }
 
   function renderFilters() {
     const filters = document.querySelector('#region-filter');
     filters.innerHTML = ['All', ...D.regions].map((item) => `
-      <button type="button" aria-pressed="${item === region}" data-region="${esc(item)}">${esc(item)}</button>
+      <button type="button" aria-pressed="${item === region}" data-region="${esc(item)}">${esc(item)} <span class="count">${item === 'All' ? D.branches.length : D.branches.filter((b) => b.region === item).length}</span></button>
     `).join('');
   }
 
@@ -92,30 +93,41 @@
       const mapQuery = encodeURIComponent(`Dr. James Dental Clinic, ${item.address}`);
 
       return `
-        <article class="branch-card" data-reveal>
+        <article class="branch-card">
           <div class="branch-photo">
             <img loading="lazy" src="assets/img/${item.id}-480.webp" srcset="${imgset(item.id)}"
-              sizes="(max-width: 700px) 96px, 150px" alt="${esc(item.name)} storefront">
+              sizes="(max-width: 700px) 92vw, (max-width: 1100px) 45vw, 30vw" alt="${esc(item.name)} storefront">
+            <span class="branch-region">${esc(item.region)}</span>
           </div>
-          <div>
+          <div class="branch-body">
             <h3>${esc(item.name)}</h3>
-            <p>${esc(item.address)}</p>
+            <p class="branch-address">${esc(item.address)}</p>
             <p class="branch-hours">${hours}</p>
           </div>
           <div class="branch-actions">
-            <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${mapQuery}">Open in Maps</a>
-            <a href="tel:${D.contacts.phone}">Call (main line)</a>
-            <button data-book-branch="${item.id}">Request here</button>
+            <button class="button button-light" data-book-branch="${item.id}">Request here</button>
+            <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${mapQuery}">Maps <span aria-hidden="true">↗</span></a>
+            <a href="tel:${D.contacts.phone}" aria-label="Call the main line">Call</a>
           </div>
         </article>
       `;
     }).join('');
   }
   renderServices();renderFilters();renderBranches();
+  // Pretty Manila date for people; the stored value stays ISO.
+  function niceDate(day) {
+    if (!day) return '';
+    return new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${day}T12:00:00+08:00`));
+  }
+  function niceTime(time) {
+    if (!time) return '';
+    const [h, m] = time.split(':').map(Number);
+    return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  }
   document.addEventListener('click',e=>{
     const book=e.target.closest('[data-book]'), bs=e.target.closest('[data-book-service]'), bb=e.target.closest('[data-book-branch]'), ap=e.target.closest('[data-appointments]');
     if(book){openBook();mobileMenu.hidden=true;menu.setAttribute('aria-expanded','false');return} if(bs){openBook({serviceId:bs.dataset.bookService});return}if(bb){openBook({branchId:bb.dataset.bookBranch});return}if(ap){openAppointments();mobileMenu.hidden=true;menu.setAttribute('aria-expanded','false');return}
-    const rb=e.target.closest('[data-region]');if(rb){region=rb.dataset.region;renderFilters();renderBranches();return}
+    const rb=e.target.closest('[data-region]');if(rb){region=rb.dataset.region;renderFilters();renderBranches();document.dispatchEvent(new CustomEvent('dj:branches'));return}
     if(e.target.closest('[data-close-sheet]'))closeSheet();
     const action=e.target.closest('[data-action]');if(action)handleAction(action.dataset.action,action.dataset.value);
   });
@@ -289,7 +301,7 @@
       4: 'Review'
     }[step];
     const progress = step <= 5
-      ? `<div class="progress" aria-label="Step ${step} of 5">${[1, 2, 3, 4, 5].map((number) => `<span class="${number <= step ? 'active' : ''}"></span>`).join('')}</div>`
+      ? `<div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${step}" aria-label="Step ${step} of 5">${[1, 2, 3, 4, 5].map((number) => `<span class="${number <= step ? 'active' : ''}"></span>`).join('')}</div>`
       : '';
     const heading = step === 6 ? `Request no. ${esc(state.ref)}` : title;
     const nextButton = step < 5
@@ -305,7 +317,7 @@
       <div class="sheet-head">
         <p class="sheet-ribbon">Concept demo — requests are sent by you via Messenger</p>
         <div class="sheet-top">
-          <h2 id="sheet-title">${step === 6 ? heading : 'Appointment request'}</h2>
+          <h2 id="sheet-title">${step === 6 ? 'Request ready' : 'Appointment request'}</h2>
           <button class="close-sheet" data-close-sheet aria-label="Close ×">×</button>
         </div>
         ${progress}
@@ -423,7 +435,7 @@
     const arrows = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
     if (!arrows.includes(event.key)) return;
 
-    const days = [...sheet.querySelectorAll('[data-day]')];
+    const days = [...sheet.querySelectorAll('[data-day]:not(:disabled)')];
     const currentIndex = days.indexOf(document.activeElement);
     if (currentIndex < 0) return;
     event.preventDefault();
@@ -437,7 +449,15 @@
     const nextIndex = Math.max(0, Math.min(days.length - 1, currentIndex + movement));
     days[nextIndex].focus();
   }
-  function summaryMarkup(){const b=branch(state.branchId),s=state.serviceId==='consult'?'Consultation / Not sure yet':service(state.serviceId)?.name;return `<div class="summary-row"><button data-action="edit" data-value="1">Edit</button><strong>Branch</strong>${esc(b?.name)}<br>${esc(b?.address)}</div><div class="summary-row"><button data-action="edit" data-value="2">Edit</button><strong>Service</strong>${esc(s)}</div><div class="summary-row"><button data-action="edit" data-value="3">Edit</button><strong>Preferred date &amp; time</strong>${esc(state.date)} · ${esc(state.time)}</div><div class="summary-row"><button data-action="edit" data-value="4">Edit</button><strong>Your details</strong>${esc(state.name)} · ${esc(state.phone)}</div>`}
+  function summaryMarkup(editable = true) {
+    const b = branch(state.branchId);
+    const s = state.serviceId === 'consult' ? 'Consultation / Not sure yet' : service(state.serviceId)?.name;
+    const edit = (n, what) => editable ? `<button data-action="edit" data-value="${n}" aria-label="Edit ${what}">Edit</button>` : '';
+    return `<div class="summary-row">${edit(1, 'branch')}<strong>Branch</strong>${esc(b?.name)}<br><small>${esc(b?.address)}</small></div>`
+      + `<div class="summary-row">${edit(2, 'service')}<strong>Service</strong>${esc(s)}</div>`
+      + `<div class="summary-row">${edit(3, 'date and time')}<strong>Preferred date &amp; time</strong>${esc(niceDate(state.date))} · ${esc(niceTime(state.time))}</div>`
+      + `<div class="summary-row">${edit(4, 'your details')}<strong>Your details</strong>${esc(state.name)} · ${esc(state.phone)}</div>`;
+  }
   function handleAction(action, value) {
     if (action === 'branch') {
       hasInteracted = true;
@@ -509,10 +529,12 @@
   }
 
   function showErrors(errors) {
+    sheet.querySelectorAll('.error-summary').forEach((old) => old.remove());
     const summary = document.createElement('p');
     summary.className = 'error-summary';
     summary.setAttribute('tabindex', '-1');
-    summary.textContent = errors.join(' · ');
+    summary.setAttribute('role', 'alert');
+    summary.textContent = `Please check: ${errors.join(' · ')}`;
     sheet.querySelector('.step-content').prepend(summary);
     summary.focus();
   }
@@ -550,7 +572,7 @@
       `Request no. ${state.ref}`,
       selectedBranch?.name,
       selectedBranch?.address,
-      `${state.date} · ${state.time} (Asia/Manila)`,
+      `${niceDate(state.date)} · ${niceTime(state.time)} (Manila time)`,
       selectedService,
       state.name,
       state.phone
@@ -565,8 +587,8 @@
     const calendarUrl = URL.createObjectURL(new Blob([ics()], { type: 'text/calendar' }));
     return `
       <div class="confirm-box">
-        ${summaryMarkup()}
-        <p>Your request reaches the clinic once you send this message.</p>
+        ${summaryMarkup(false)}
+        <p class="confirm-hint">Last step: copy the message and send it on Messenger. Your request reaches the clinic once you send it.</p>
       </div>
       <textarea class="confirm-text" readonly aria-label="Prepared message">${esc(message())}</textarea>
       <div class="sheet-actions">
@@ -670,7 +692,7 @@
       : items.map((item) => `
         <div class="saved-item">
           <strong>${esc(item.ref)}</strong><br>
-          ${esc(branch(item.branchId)?.name)} · ${esc(item.date)} · ${esc(item.time)}<br>
+          ${esc(branch(item.branchId)?.name)} · ${esc(niceDate(item.date))} · ${esc(niceTime(item.time))}<br>
           <button class="button button-outline" data-action="reschedule" data-value="${esc(item.ref)}">Reschedule</button>
           <button class="button button-outline" data-action="cancel" data-value="${esc(item.ref)}">Cancel</button>
         </div>

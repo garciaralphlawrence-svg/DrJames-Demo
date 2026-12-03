@@ -155,7 +155,7 @@ await page.getByRole('button',{name:/Bicutan/}).focus();
 await page.keyboard.press('Enter');
 await page.getByRole('button',{name:/General Dentistry/}).focus();
 await page.keyboard.press('Enter');
-const day=page.locator('[data-day]').first(),date=await day.getAttribute('data-day');
+const day=page.locator('[data-day]:not([disabled])').first(),date=await day.getAttribute('data-day');
 await day.focus();
 await page.keyboard.press('ArrowRight');
 const expected=new Date(`${date}T12:00:00Z`);
@@ -202,7 +202,7 @@ await start(page);
 await expect(page.locator('.hero')).toBeVisible();
 expect(await page.locator('html').evaluate(e=>e.classList.contains('js-anim'))).toBe(false);
 await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
-expect(await page.locator('[data-reveal]').first().evaluate(e=>getComputedStyle(e).opacity)).toBe('1')});
+expect(await page.locator('.branch-card').first().evaluate(e=>getComputedStyle(e).opacity)).toBe('1')});
 
 
 test('mobile sheet keeps its actions in the viewport and hides the bottom bar',async({page})=>{test.skip(page.viewportSize().width>=700, 'The sticky bottom bar and full-screen sheet are mobile features.');
